@@ -1,0 +1,120 @@
+/* Grocery Store Color Palette */
+:root {
+  /* Primary Colors */
+  --color-primary: #8C5A58;
+  --color-secondary: #CFA69A;
+  
+  /* Background Colors */
+  --color-background: #91815B;
+  --color-surface: #B78A7B;
+  
+  /* Text Colors */
+  --color-text-primary: #3D2B2B;
+  --color-text-light: #b89786;
+  
+  /* Accent Colors */
+  --color-accent: #A46C64;
+  --color-border: #70534F;
+  
+  /* Bootstrap Theme Overrides */
+  --bs-primary: var(--color-primary);
+  --bs-secondary: var(--color-secondary);
+  --bs-success: #6C8C5A;
+  --bs-info: #5A8C8C;
+  --bs-warning: #8C7C5A;
+  --bs-danger: #8C5A5A;
+  --bs-light: var(--color-text-light);
+  --bs-dark: var(--color-text-primary);
+  
+  /* Bootstrap Color Variants */
+  --bs-primary-rgb: 140, 90, 88;
+  --bs-secondary-rgb: 207, 166, 154;
+  --bs-success-rgb: 108, 140, 90;
+  --bs-info-rgb: 90, 140, 140;
+  --bs-warning-rgb: 140, 124, 90;
+  --bs-danger-rgb: 140, 90, 90;
+  --bs-light-rgb: 243, 233, 228;
+  --bs-dark-rgb: 61, 43, 43;
+  
+  /* Body and Background */
+  --bs-body-bg: var(--color-background);
+  --bs-body-color: var(--color-text-primary);
+  
+  /* Links */
+  --bs-link-color: var(--color-accent);
+  --bs-link-hover-color: var(--color-primary);
+  
+  /* Borders */
+  --bs-border-color: var(--color-border);
+  --bs-border-color-translucent: rgba(112, 83, 79, 0.175);
+  
+  /* Component specific colors */
+  --bs-card-bg: var(--color-surface);
+  --bs-card-border-color: var(--color-border);
+  
+  /* Button variants */
+  --bs-btn-primary-bg: var(--color-primary);
+  --bs-btn-primary-border-color: var(--color-primary);
+  --bs-btn-primary-hover-bg: var(--color-accent);
+  --bs-btn-primary-hover-border-color: var(--color-accent);
+  
+  --bs-btn-secondary-bg: var(--color-secondary);
+  --bs-btn-secondary-border-color: var(--color-secondary);
+  --bs-btn-secondary-hover-bg: var(--color-surface);
+  --bs-btn-secondary-hover-border-color: var(--color-surface);
+  
+  /* Form controls */
+  --bs-form-control-bg: var(--color-text-light);
+  --bs-form-control-border-color: var(--color-border);
+  --bs-form-control-focus-border-color: var(--color-primary);
+  --bs-form-control-focus-box-shadow: 0 0 0 0.25rem rgba(140, 90, 88, 0.25);
+  
+  /* Navigation */
+  --bs-navbar-brand-color: var(--color-text-light);
+  --bs-navbar-brand-hover-color: var(--color-accent);
+  --bs-navbar-nav-link-color: var(--color-text-light);
+  --bs-navbar-nav-link-hover-color: var(--color-accent);
+  
+  /* Tables */
+  --bs-table-bg: var(--color-surface);
+  --bs-table-striped-bg: rgba(243, 233, 228, 0.05);
+  --bs-table-hover-bg: rgba(164, 108, 100, 0.075);
+  --bs-table-border-color: var(--color-border);
+}
+
+/* Additional utility classes for the color palette */
+.bg-primary-custom { background-color: var(--color-primary) !important; }
+.bg-secondary-custom { background-color: var(--color-secondary) !important; }
+.bg-surface { background-color: var(--color-surface) !important; }
+.bg-accent { background-color: var(--color-accent) !important; }
+
+.text-primary-custom { color: var(--color-text-primary) !important; }
+.text-light-custom { color: var(--color-text-light) !important; }
+.text-accent { color: var(--color-accent) !important; }
+
+.border-custom { border-color: var(--color-border) !important; }
+
+/* Hover states */
+.btn-primary-custom {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-text-light);
+}
+
+.btn-primary-custom:hover {
+  background-color: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-text-light);
+}
+
+.btn-secondary-custom {
+  background-color: var(--color-secondary);
+  border-color: var(--color-secondary);
+  color: var(--color-text-primary);
+}
+
+.btn-secondary-custom:hover {
+  background-color: var(--color-surface);
+  border-color: var(--color-surface);
+  color: var(--color-text-primary);
+}

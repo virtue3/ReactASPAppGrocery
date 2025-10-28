@@ -1,0 +1,181 @@
+@model IEnumerable<ReactASPAppGrocery.Server.GroceryItemModel>
+@{
+    ViewData["Title"] = "MegaMart - Grocery Store";
+    var saleItems = ViewBag.SaleItems as IEnumerable<ReactASPAppGrocery.Server.SaleItemModel>;
+    var bannerItems = ViewBag.BannerItems as IEnumerable<ReactASPAppGrocery.Server.BannerGroceryItemsModel>;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+        <div class="container">
+            <a class="navbar-brand" href="/">MegaMart</a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/admin">Admin Panel</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        @if (bannerItems != null && bannerItems.Any())
+        {
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="alert alert-info">
+                        <h4>Featured Items</h4>
+                        <div class="row">
+                            @foreach (var banner in bannerItems)
+                            {
+                                var bannerGroceryItems = Model.Where(g => banner.GroceryItemIds.Contains(g.Id)).ToList();
+                                
+                                <div class="col-md-6 mb-3">
+                                    <div class="card border-info">
+                                        <div class="card-header bg-info text-white">
+                                            <h6 class="mb-0">@banner.BannerTitle</h6>
+                                        </div>
+                                        <div class="card-body">
+                                            <p class="card-text">@banner.BannerDescription</p>
+                                            
+                                            @if (bannerGroceryItems.Any())
+                                            {
+                                                <h6 class="mt-3 mb-2">Featured Items:</h6>
+                                                <div class="row">
+                                                    @foreach (var item in bannerGroceryItems)
+                                                    {
+                                                        <div class="col-md-6 mb-2">
+                                                            <div class="card card-sm border-light">
+                                                                <div class="card-body p-2">
+                                                                    <h6 class="card-title mb-1" style="font-size: 0.9rem;">@item.Name</h6>
+                                                                    <p class="card-text mb-1" style="font-size: 0.8rem;">
+                                                                        <strong>@item.Brand</strong><br>
+                                                                        <span class="text-muted">@item.Category</span><br>
+                                                                        <strong class="text-success">$@item.Price.ToString("F2")</strong>
+                                                                    </p>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    }
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                <p class="text-muted"><small>No items selected for this banner</small></p>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        @if (saleItems != null && saleItems.Any())
+        {
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="alert alert-warning">
+                        <h4>Sale Items</h4>
+                        <div class="row">
+                            @foreach (var sale in saleItems)
+                            {
+                                var originalPrice = sale.GroceryItem?.Price ?? 0;
+                                var discountAmount = originalPrice * (sale.DiscountPercentage) / 100;
+                                var salePrice = originalPrice - discountAmount;
+                                
+                                <div class="col-md-4 mb-2">
+                                    <div class="card border-warning">
+                                        <div class="card-body">
+                                            <h6 class="card-title">@sale.GroceryItem?.Name</h6>
+                                            <p class="card-text">
+                                                <strong>@sale.GroceryItem?.Brand</strong><br>
+                                                @if (!string.IsNullOrEmpty(sale.SaleDescription))
+                                                {
+                                                    <small class="text-muted">@sale.SaleDescription</small><br>
+                                                }
+                                            </p>
+                                            <p class="text-danger">
+                                                <span class="text-decoration-line-through text-muted">$@originalPrice.ToString("F2")</span>
+                                                <strong class="text-success ms-2">$@salePrice.ToString("F2")</strong>
+                                            </p>
+                                            <span class="badge bg-warning text-dark">@sale.DiscountPercentage% OFF</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div class="row">
+            <div class="col-12">
+                <h2>All Grocery Items</h2>
+                <div class="row">
+                    @foreach (var item in Model)
+                    {
+                        var itemSale = saleItems?.FirstOrDefault(s => s.GroceryItemId == item.Id && s.IsActive == true); // this could be a potential problem based off page size / caching / pagination would alleviate
+                        var isOnSale = itemSale != null;
+                        var displayPrice = item.Price;
+                        var salePrice = 0m;
+                        
+                        if (isOnSale && itemSale != null)
+                        {
+                            var discountAmount = displayPrice * (itemSale.DiscountPercentage) / 100;
+                            salePrice = displayPrice - discountAmount;
+                        }
+                        
+                        <div class="col-md-4 mb-3">
+                            <div class="card @(isOnSale ? "border-success" : "")">
+                                @if (isOnSale)
+                                {
+                                    <div class="card-header bg-success text-white">
+                                        <small><i class="fas fa-tag"></i> ON SALE - @itemSale?.DiscountPercentage% OFF</small>
+                                    </div>
+                                }
+                                <div class="card-body">
+                                    <h5 class="card-title">@item.Name</h5>
+                                    <h6 class="card-subtitle mb-2 text-muted">@item.Brand</h6>
+                                    <p class="card-text">
+                                        <strong>Category:</strong> @item.Category<br>
+                                        <strong>Quantity:</strong> @item.Quantity @item.Unit<br>
+                                        <strong>UPC:</strong> @item.UPC
+                                    </p>
+                                    <div class="mt-2">
+                                        @if (isOnSale)
+                                        {
+                                            <p class="mb-1">
+                                                <span class="text-decoration-line-through text-muted">$@displayPrice.ToString("F2")</span>
+                                                <strong class="text-success ms-2">$@salePrice.ToString("F2")</strong>
+                                            </p>
+                                            @if (!string.IsNullOrEmpty(itemSale?.SaleDescription))
+                                            {
+                                                <small class="text-muted">@itemSale.SaleDescription</small>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <p class="mb-1"><strong>$@displayPrice.ToString("F2")</strong></p>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
