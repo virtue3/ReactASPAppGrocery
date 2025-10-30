@@ -11,6 +11,13 @@ I've styled things with bootstrap because I generally like component ui framewor
 
 I spent the majority of my time on the project (about 5hrs) on the backend and learning asp.net (I had never used it before).  This was for my benefit to see how much of my web development skills translate (quite a bit).
 
+## Hosting
+
+I will leave the app open via dev tunnel for the rest of the week.  You can access it via
+
+[https://3d7zq3dr-5173.usw3.devtunnels.ms](https://3d7zq3dr-5173.usw3.devtunnels.ms)
+
+
 ## Ai Usage
 
 I used windsurf / claude to help me figure out how to do things in the asp.net stack and translate my general knowledge of my current stack (nodejs) to the asp.net stack. 
@@ -54,12 +61,11 @@ The generated api types will be in the [generated-api.ts](reactaspappgrocery.cli
 
 ## Backend
 
-The controllers have booth MVC and API versions of the same action to support both views.  We utilize a service layer to separate the business logic from the controllers.
+The controllers have both MVC and API versions of the same action to support both views.  We utilize a service layer to separate the business logic from the controllers.
 
 This is so the frontend can utilize server side rendering for the consumer side (SEO, etc) and the API for the admin side.
 
 
 ## Nice to haves but left out because of scope
 1. I'm not entirely sure that making the admin side it's own react frontend was worth it - I just wanted to see if I could. 
-2. For having a more CRUD centered product like what you support I imagine sticking to the MVC views in general is quite adequeate.  Especially for the consumer side. 
-3. I will include a video of the app running in case you want to see it in action without installing node.
+2. For having a more CRUD centered product like what you support I imagine sticking to the MVC views in general is quite adequeate.  Especially for the consumer side.

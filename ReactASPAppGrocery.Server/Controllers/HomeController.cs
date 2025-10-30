@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using ReactASPAppGrocery.Server.Services;
+using ReactASPAppGrocery.Server.ViewModels;
 
 namespace ReactASPAppGrocery.Server.Controllers
 {
@@ -25,10 +26,22 @@ namespace ReactASPAppGrocery.Server.Controllers
             var saleItems = await _saleItemService.GetAllAsync();
             var bannerItems = await _bannerService.GetAllAsync();
 
+            // Create a lookup dictionary for active sales by GroceryItemId (O(m) operation)
+            var activeSalesLookup = saleItems
+                .Where(s => s.IsActive)
+                .ToDictionary(s => s.GroceryItemId);
+
+            // Map grocery items to display view models with their associated sales (O(n) operation)
+            var displayItems = groceryItems.Select(item => new GroceryItemDisplayViewModel
+            {
+                GroceryItem = item,
+                ActiveSale = activeSalesLookup.TryGetValue(item.Id, out var sale) ? sale : null
+            }).ToList();
+
             ViewBag.SaleItems = saleItems;
             ViewBag.BannerItems = bannerItems;
 
-            return View(groceryItems);
+            return View(displayItems);
         }
     }
 }

@@ -1,5 +1,4 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using ReactASPAppGrocery.Server;
 using ReactASPAppGrocery.Server.Services;
 using Swashbuckle.AspNetCore.Annotations;
 
@@ -17,11 +16,11 @@ namespace ReactASPAppGrocery.Server.Controllers
 
     [ApiController]
     [Route("api/sale/items")]
-    public class SaleItemsAPIController : ControllerBase
+    public class SaleItemModelsAPIController : ControllerBase
     {
         private readonly ISaleItemService _service;
 
-        public SaleItemsAPIController(ISaleItemService service)
+        public SaleItemModelsAPIController(ISaleItemService service)
         {
             _service = service;
         }

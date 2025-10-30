@@ -1,4 +1,4 @@
-@model IEnumerable<ReactASPAppGrocery.Server.GroceryItemModel>
+@model IEnumerable<ReactASPAppGrocery.Server.ViewModels.GroceryItemDisplayViewModel>
 @{
     ViewData["Title"] = "MegaMart - Grocery Store";
     var saleItems = ViewBag.SaleItems as IEnumerable<ReactASPAppGrocery.Server.SaleItemModel>;
@@ -33,7 +33,7 @@
                         <div class="row">
                             @foreach (var banner in bannerItems)
                             {
-                                var bannerGroceryItems = Model.Where(g => banner.GroceryItemIds.Contains(g.Id)).ToList();
+                                var bannerGroceryItems = Model.Where(vm => banner.GroceryItemIds.Contains(vm.GroceryItem.Id)).Select(vm => vm.GroceryItem).ToList();
                                 
                                 <div class="col-md-6 mb-3">
                                     <div class="card border-info">
@@ -87,10 +87,6 @@
                         <div class="row">
                             @foreach (var sale in saleItems)
                             {
-                                var originalPrice = sale.GroceryItem?.Price ?? 0;
-                                var discountAmount = originalPrice * (sale.DiscountPercentage) / 100;
-                                var salePrice = originalPrice - discountAmount;
-                                
                                 <div class="col-md-4 mb-2">
                                     <div class="card border-warning">
                                         <div class="card-body">
@@ -103,8 +99,8 @@
                                                 }
                                             </p>
                                             <p class="text-danger">
-                                                <span class="text-decoration-line-through text-muted">$@originalPrice.ToString("F2")</span>
-                                                <strong class="text-success ms-2">$@salePrice.ToString("F2")</strong>
+                                                <span class="text-decoration-line-through text-muted">$@sale.OriginalPrice.ToString("F2")</span>
+                                                <strong class="text-success ms-2">$@sale.SalePrice.ToString("F2")</strong>
                                             </p>
                                             <span class="badge bg-warning text-dark">@sale.DiscountPercentage% OFF</span>
                                         </div>
@@ -121,18 +117,12 @@
             <div class="col-12">
                 <h2>All Grocery Items</h2>
                 <div class="row">
-                    @foreach (var item in Model)
+                    @foreach (var viewModel in Model)
                     {
-                        var itemSale = saleItems?.FirstOrDefault(s => s.GroceryItemId == item.Id && s.IsActive == true); // this could be a potential problem based off page size / caching / pagination would alleviate
-                        var isOnSale = itemSale != null;
-                        var displayPrice = item.Price;
-                        var salePrice = 0m;
-                        
-                        if (isOnSale && itemSale != null)
-                        {
-                            var discountAmount = displayPrice * (itemSale.DiscountPercentage) / 100;
-                            salePrice = displayPrice - discountAmount;
-                        }
+                        var item = viewModel.GroceryItem;
+                        var itemSale = viewModel.ActiveSale;
+                        var isOnSale = viewModel.IsOnSale;
+                        var displayPrice = viewModel.DisplayPrice;
                         
                         <div class="col-md-4 mb-3">
                             <div class="card @(isOnSale ? "border-success" : "")">
@@ -155,7 +145,7 @@
                                         {
                                             <p class="mb-1">
                                                 <span class="text-decoration-line-through text-muted">$@displayPrice.ToString("F2")</span>
-                                                <strong class="text-success ms-2">$@salePrice.ToString("F2")</strong>
+                                                <strong class="text-success ms-2">$@itemSale!.SalePrice.ToString("F2")</strong>
                                             </p>
                                             @if (!string.IsNullOrEmpty(itemSale?.SaleDescription))
                                             {

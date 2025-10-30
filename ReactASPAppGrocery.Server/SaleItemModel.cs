@@ -20,5 +20,10 @@ namespace ReactASPAppGrocery.Server
         
         // Is the sale currently active?
         public bool IsActive => DateTime.Now >= StartDate && DateTime.Now <= EndDate;
+        
+        // Computed price properties
+        public decimal OriginalPrice => GroceryItem?.Price ?? 0;
+        public decimal DiscountAmount => OriginalPrice * (DiscountPercentage / 100);
+        public decimal SalePrice => OriginalPrice - DiscountAmount;
     }
 }

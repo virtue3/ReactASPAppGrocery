@@ -1,12 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.EntityFrameworkCore;
-using ReactASPAppGrocery.Server;
-using ReactASPAppGrocery.Server.Data;
+﻿using Microsoft.AspNetCore.Mvc;
 using ReactASPAppGrocery.Server.Services;
 using Swashbuckle.AspNetCore.Annotations;
 
@@ -69,8 +61,6 @@ namespace ReactASPAppGrocery.Server.Controllers
         }
 
         // POST: BannerGroceryItemsModels/Create
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [SwaggerOperation(OperationId = "CreateBannerGroceryItem")]
         public async Task<ActionResult<BannerGroceryItemsModel>> Create([FromBody] BannerItemUpsertDto dto)
