@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -23,7 +23,7 @@ namespace ReactASPAppGrocery.Server.Controllers
         public DateTime BannerStartDate { get; set; }
 
         public DateTime BannerEndDate { get; set; }
-        public int[] GroceryItemIds { get; init; } = [];
+        public int[] GroceryItemIds { get; set; } = [];
     }
 
     [ApiController]

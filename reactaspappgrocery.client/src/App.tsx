@@ -1,16 +1,17 @@
-import { useEffect, useState } from 'react';
 import './App.css';
 
-import AdminSiteView from './adminSite/adminSiteView';
-import AdminHeader from './headers/adminHeader';
+import AdminSiteView from './adminSite/AdminSiteView'
+import AdminHeader from './headers/AdminHeader';
+import { Container } from 'react-bootstrap';
 
 function App() {
 
     return (
         <>
-            <AdminHeader />
-            <br/>
-            <AdminSiteView />
+            <Container fluid >
+                <AdminHeader />
+                <AdminSiteView />
+            </Container>
         </>
 
     );

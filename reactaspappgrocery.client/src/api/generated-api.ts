@@ -724,7 +724,7 @@ export class ApiClient {
 
 export class BannerGroceryItemsModel implements IBannerGroceryItemsModel {
     id?: number;
-    groceryItems?: GroceryItemModel[] | null;
+    groceryItemIds?: number[] | null;
     bannerTitle!: string | null;
     bannerDescription!: string | null;
     bannerImageUri?: string | null;
@@ -743,13 +743,13 @@ export class BannerGroceryItemsModel implements IBannerGroceryItemsModel {
     init(_data?: any) {
         if (_data) {
             this.id = _data["id"] !== undefined ? _data["id"] : null as any;
-            if (Array.isArray(_data["groceryItems"])) {
-                this.groceryItems = [] as any;
-                for (let item of _data["groceryItems"])
-                    this.groceryItems!.push(GroceryItemModel.fromJS(item));
+            if (Array.isArray(_data["groceryItemIds"])) {
+                this.groceryItemIds = [] as any;
+                for (let item of _data["groceryItemIds"])
+                    this.groceryItemIds!.push(item);
             }
             else {
-                this.groceryItems = null as any;
+                this.groceryItemIds = null as any;
             }
             this.bannerTitle = _data["bannerTitle"] !== undefined ? _data["bannerTitle"] : null as any;
             this.bannerDescription = _data["bannerDescription"] !== undefined ? _data["bannerDescription"] : null as any;
@@ -769,10 +769,10 @@ export class BannerGroceryItemsModel implements IBannerGroceryItemsModel {
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
         data["id"] = this.id !== undefined ? this.id : null as any;
-        if (Array.isArray(this.groceryItems)) {
-            data["groceryItems"] = [];
-            for (let item of this.groceryItems)
-                data["groceryItems"].push(item ? item.toJSON() : null as any);
+        if (Array.isArray(this.groceryItemIds)) {
+            data["groceryItemIds"] = [];
+            for (let item of this.groceryItemIds)
+                data["groceryItemIds"].push(item);
         }
         data["bannerTitle"] = this.bannerTitle !== undefined ? this.bannerTitle : null as any;
         data["bannerDescription"] = this.bannerDescription !== undefined ? this.bannerDescription : null as any;
@@ -785,7 +785,7 @@ export class BannerGroceryItemsModel implements IBannerGroceryItemsModel {
 
 export interface IBannerGroceryItemsModel {
     id?: number;
-    groceryItems?: GroceryItemModel[] | null;
+    groceryItemIds?: number[] | null;
     bannerTitle: string | null;
     bannerDescription: string | null;
     bannerImageUri?: string | null;

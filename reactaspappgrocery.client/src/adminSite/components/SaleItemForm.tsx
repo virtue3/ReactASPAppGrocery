@@ -1,11 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Form, Button, Alert, Table, Modal } from 'react-bootstrap';
-import { ApiException, GroceryItemModel } from '../api/generated-api';
-import { apiClient } from '../api/apiClient';
+import { SaleItemModel, SaleItemUpsertDto, GroceryItemModel, ApiException } from '../../api/generated-api';
+import { apiClient } from '../../api/apiClient';
 
-export default function GroceryItemForm() {
-    const [items, setItems] = useState<GroceryItemModel[]>([]);
-    const [formData, setFormData] = useState<GroceryItemModel>(new GroceryItemModel());
+export default function SaleItemForm() {
+    const [items, setItems] = useState<SaleItemModel[]>([]);
+    const [groceryItems, setGroceryItems] = useState<GroceryItemModel[]>([]);
+    const [formData, setFormData] = useState<SaleItemUpsertDto>(new SaleItemUpsertDto());
     const [editingId, setEditingId] = useState<number | null>(null);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string>('');
@@ -15,27 +16,41 @@ export default function GroceryItemForm() {
 
     useEffect(() => {
         fetchItems();
+        fetchGroceryItems();
     }, []);
 
     const fetchItems = async () => {
         try {
             setLoading(true);
-            const result = await apiClient.getGroceryItems();
+            const result = await apiClient.getSaleItems();
             setItems(result);
-        } catch (_err) {
-            setError('Failed to fetch grocery items');
+        } catch (err) {
+            setError('Failed to fetch sale items');
         } finally {
             setLoading(false);
         }
     };
 
-    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const fetchGroceryItems = async () => {
+        try {
+            const result = await apiClient.getGroceryItems();
+            setGroceryItems(result);
+        } catch (err) {
+            console.error('Failed to fetch grocery items for dropdown');
+        }
+    };
+
+    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
         setFormData(prev => {
-            const newData = new GroceryItemModel(prev);
-            (newData as any)[name] = name === 'price' || name === 'quantity' || name === 'upc' 
-                ? (value === '' ? undefined : Number(value))
-                : value;
+            const newData = new SaleItemUpsertDto(prev);
+            if (name === 'startDate' || name === 'endDate') {
+                (newData as any)[name] = value ? new Date(value) : undefined;
+            } else if (name === 'groceryItemId' || name === 'discountPercentage') {
+                (newData as any)[name] = value === '' ? undefined : Number(value);
+            } else {
+                (newData as any)[name] = value;
+            }
             return newData;
         });
     };
@@ -47,32 +62,40 @@ export default function GroceryItemForm() {
         
         try {
             setLoading(true);
-            try {
-                if (editingId) {
-                    await apiClient.updateGroceryItem(editingId, formData);
-                    setSuccess('Grocery item updated successfully');
-                } else {
-                    await apiClient.createGroceryItem(formData);
-                    setSuccess('Grocery item created successfully');
-                }
-            } catch (err) {
-                // dont propagate any 2xx as error
-                if(err instanceof ApiException && (err.status < 200 || err.status >= 300)){
-                    setError(editingId ? 'Failed to update grocery item' : 'Failed to create grocery item');
+            
+            if (editingId) {
+                await apiClient.updateSaleItem(editingId, formData);
+                setSuccess('Sale item updated successfully');
+            } else {
+                try { 
+                    await apiClient.createSaleItem(formData);
+                    setSuccess('Sale item created successfully');
+                } catch (err) {
+                    if(err instanceof ApiException && (err.status < 200 || err.status >= 300)) {
+                        setError('Failed to create sale item');
+                        return;
+                    }
                 }
             }
             
-            resetForm();    
+            resetForm();
             await fetchItems();
         } catch (err) {
-            setError(editingId ? 'Failed to update grocery item' : 'Failed to create grocery item');
+            setError(editingId ? 'Failed to update sale item' : 'Failed to create sale item');
         } finally {
             setLoading(false);
         }
     };
 
-    const handleEdit = (item: GroceryItemModel) => {
-        setFormData(item);
+    const handleEdit = (item: SaleItemModel) => {
+        const editData = new SaleItemUpsertDto({
+            groceryItemId: item.groceryItemId,
+            discountPercentage: item.discountPercentage,
+            startDate: item.startDate,
+            endDate: item.endDate,
+            saleDescription: item.saleDescription
+        });
+        setFormData(editData);
         setEditingId(item.id || null);
     };
 
@@ -81,11 +104,11 @@ export default function GroceryItemForm() {
         
         try {
             setLoading(true);
-            await apiClient.deleteGroceryItem(deleteId);
-            setSuccess('Grocery item deleted successfully');
+            await apiClient.deleteSaleItem(deleteId);
+            setSuccess('Sale item deleted successfully');
             await fetchItems();
         } catch (err) {
-            setError('Failed to delete grocery item');
+            setError('Failed to delete sale item');
         } finally {
             setLoading(false);
             setShowDeleteModal(false);
@@ -94,7 +117,7 @@ export default function GroceryItemForm() {
     };
 
     const resetForm = () => {
-        setFormData(new GroceryItemModel());
+        setFormData(new SaleItemUpsertDto());
         setEditingId(null);
     };
 
@@ -103,9 +126,19 @@ export default function GroceryItemForm() {
         setShowDeleteModal(true);
     };
 
+    const formatDateForInput = (date?: Date) => {
+        if (!date) return '';
+        return date.toISOString().split('T')[0];
+    };
+
+    const getGroceryItemName = (groceryItemId?: number) => {
+        const item = groceryItems.find(gi => gi.id === groceryItemId);
+        return item ? `${item.name} (${item.brand})` : 'Unknown Item';
+    };
+
     return (
         <div>
-            <h3>{editingId ? 'Edit' : 'Create'} Grocery Item</h3>
+            <h3>{editingId ? 'Edit' : 'Create'} Sale Item</h3>
             
             {error && <Alert variant="danger">{error}</Alert>}
             {success && <Alert variant="success">{success}</Alert>}
@@ -114,101 +147,75 @@ export default function GroceryItemForm() {
                 <div className="row">
                     <div className="col-md-6">
                         <Form.Group className="mb-3">
-                            <Form.Label>Name *</Form.Label>
-                            <Form.Control
-                                type="text"
-                                name="name"
-                                value={formData.name || ''}
+                            <Form.Label>Grocery Item *</Form.Label>
+                            <Form.Select
+                                name="groceryItemId"
+                                value={formData.groceryItemId || ''}
                                 onChange={handleInputChange}
                                 required
-                            />
+                            >
+                                <option value="">Select a grocery item...</option>
+                                {groceryItems.map(item => (
+                                    <option key={item.id} value={item.id}>
+                                        {item.name} - {item.brand} ({item.category})
+                                    </option>
+                                ))}
+                            </Form.Select>
                         </Form.Group>
                     </div>
                     <div className="col-md-6">
                         <Form.Group className="mb-3">
-                            <Form.Label>Brand *</Form.Label>
-                            <Form.Control
-                                type="text"
-                                name="brand"
-                                value={formData.brand || ''}
-                                onChange={handleInputChange}
-                                required
-                            />
-                        </Form.Group>
-                    </div>
-                </div>
-                
-                <div className="row">
-                    <div className="col-md-4">
-                        <Form.Group className="mb-3">
-                            <Form.Label>UPC</Form.Label>
-                            <Form.Control
-                                type="number"
-                                name="upc"
-                                value={formData.upc || ''}
-                                onChange={handleInputChange}
-                            />
-                        </Form.Group>
-                    </div>
-                    <div className="col-md-4">
-                        <Form.Group className="mb-3">
-                            <Form.Label>Quantity</Form.Label>
-                            <Form.Control
-                                type="number"
-                                name="quantity"
-                                value={formData.quantity || ''}
-                                onChange={handleInputChange}
-                            />
-                        </Form.Group>
-                    </div>
-                    <div className="col-md-4">
-                        <Form.Group className="mb-3">
-                            <Form.Label>Unit *</Form.Label>
-                            <Form.Control
-                                type="text"
-                                name="unit"
-                                value={formData.unit || ''}
-                                onChange={handleInputChange}
-                                required
-                            />
-                        </Form.Group>
-                    </div>
-                </div>
-                
-                <div className="row">
-                    <div className="col-md-6">
-                        <Form.Group className="mb-3">
-                            <Form.Label>Category *</Form.Label>
-                            <Form.Control
-                                type="text"
-                                name="category"
-                                value={formData.category || ''}
-                                onChange={handleInputChange}
-                                required
-                            />
-                        </Form.Group>
-                    </div>
-                    <div className="col-md-6">
-                        <Form.Group className="mb-3">
-                            <Form.Label>Price</Form.Label>
+                            <Form.Label>Discount Percentage *</Form.Label>
                             <Form.Control
                                 type="number"
                                 step="0.01"
-                                name="price"
-                                value={formData.price || ''}
+                                min="0"
+                                max="100"
+                                name="discountPercentage"
+                                value={formData.discountPercentage || ''}
                                 onChange={handleInputChange}
+                                required
+                            />
+                        </Form.Group>
+                    </div>
+                </div>
+                
+                <div className="row">
+                    <div className="col-md-6">
+                        <Form.Group className="mb-3">
+                            <Form.Label>Start Date *</Form.Label>
+                            <Form.Control
+                                type="date"
+                                name="startDate"
+                                value={formatDateForInput(formData.startDate)}
+                                onChange={handleInputChange}
+                                required
+                            />
+                        </Form.Group>
+                    </div>
+                    <div className="col-md-6">
+                        <Form.Group className="mb-3">
+                            <Form.Label>End Date *</Form.Label>
+                            <Form.Control
+                                type="date"
+                                name="endDate"
+                                value={formatDateForInput(formData.endDate)}
+                                onChange={handleInputChange}
+                                required
                             />
                         </Form.Group>
                     </div>
                 </div>
                 
                 <Form.Group className="mb-3">
-                    <Form.Label>Image URI</Form.Label>
+                    <Form.Label>Sale Description</Form.Label>
                     <Form.Control
-                        type="url"
-                        name="imageUri"
-                        value={formData.imageUri || ''}
+                        as="textarea"
+                        rows={3}
+                        name="saleDescription"
+                        value={formData.saleDescription || ''}
                         onChange={handleInputChange}
+                        placeholder="Optional description for the sale..."
                     />
                 </Form.Group>
                 
@@ -224,30 +231,34 @@ export default function GroceryItemForm() {
                 </div>
             </Form>
             
-            <h4>Existing Grocery Items</h4>
+            <h4>Existing Sale Items</h4>
             {loading && <p>Loading...</p>}
             
             <Table striped bordered hover responsive>
                 <thead>
                     <tr>
-                        <th>Name</th>
-                        <th>Brand</th>
-                        <th>Category</th>
-                        <th>Price</th>
-                        <th>Quantity</th>
-                        <th>Unit</th>
+                        <th>Grocery Item</th>
+                        <th>Discount %</th>
+                        <th>Start Date</th>
+                        <th>End Date</th>
+                        <th>Status</th>
+                        <th>Description</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                     {items.map(item => (
                         <tr key={item.id}>
-                            <td>{item.name}</td>
-                            <td>{item.brand}</td>
-                            <td>{item.category}</td>
-                            <td>{item.price ? `$${item.price.toFixed(2)}` : 'N/A'}</td>
-                            <td>{item.quantity || 'N/A'}</td>
-                            <td>{item.unit}</td>
+                            <td>{getGroceryItemName(item.groceryItemId)}</td>
+                            <td>{item.discountPercentage}%</td>
+                            <td>{item.startDate ? item.startDate.toLocaleDateString() : 'N/A'}</td>
+                            <td>{item.endDate ? item.endDate.toLocaleDateString() : 'N/A'}</td>
+                            <td>
+                                <span className={`badge ${item.isActive ? 'bg-success' : 'bg-secondary'}`}>
+                                    {item.isActive ? 'Active' : 'Inactive'}
+                                </span>
+                            </td>
+                            <td>{item.saleDescription || 'N/A'}</td>
                             <td>
                                 <div className="d-flex gap-1">
                                     <Button 
@@ -276,7 +287,7 @@ export default function GroceryItemForm() {
                     <Modal.Title>Confirm Delete</Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
-                    Are you sure you want to delete this grocery item?
+                    Are you sure you want to delete this sale item?
                 </Modal.Body>
                 <Modal.Footer>
                     <Button variant="secondary" onClick={() => setShowDeleteModal(false)}>

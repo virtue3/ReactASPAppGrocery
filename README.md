@@ -40,7 +40,6 @@ The frontend code was done pretty quickly with AI just to get things working and
  Everything else should just work of hitting start in visual studio once you load the .sln file
 
 
-
 ## Frontend
 
 I'm utilizing nswag to autogenerate api types from the swagger service.  This is to maintain some form of sanity with the frontend code. 
@@ -60,10 +59,7 @@ The controllers have booth MVC and API versions of the same action to support bo
 This is so the frontend can utilize server side rendering for the consumer side (SEO, etc) and the API for the admin side.
 
 
-
 ## Nice to haves but left out because of scope
-1. Testing / Unit Tests - I really do love unit tests and I would have liked to explore that.
-2. Ui/UX - it's super super basic and I barely spent any time designing anything.  It shows.  Please don't judge my UX design :) - it's been a while since I touched bootstrap
-3. I'm not entirely sure that making the admin side it's own react frontend was worth it - I just wanted to see if I could. 
-4. For having a more CRUD centered product like what you support I imagine sticking to the MVC views in general is quite adequeate.  Especially for the consumer side. 
-5. I will include a video of the app running in case you want to see it in action without installing node.
+1. I'm not entirely sure that making the admin side it's own react frontend was worth it - I just wanted to see if I could. 
+2. For having a more CRUD centered product like what you support I imagine sticking to the MVC views in general is quite adequeate.  Especially for the consumer side. 
+3. I will include a video of the app running in case you want to see it in action without installing node.

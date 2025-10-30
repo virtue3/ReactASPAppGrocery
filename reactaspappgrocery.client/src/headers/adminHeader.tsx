@@ -5,15 +5,12 @@ import Navbar from 'react-bootstrap/Navbar';
 
 export default function AdminHeader() {
     return (
-        <Navbar bg="light" fixed="top">
-            <Container>
+        <Navbar bg="light">
+            <Container fluid>
                 <Navbar.Brand href="#">MegaMart Admin</Navbar.Brand>
-                <Navbar.Toggle aria-controls="basic-navbar-nav" />
-                <Navbar.Collapse id="basic-navbar-nav">
                     <Nav className="me-auto">
                         <Nav.Link href="/Home">Consumer Site</Nav.Link>
                     </Nav>
-                </Navbar.Collapse>
             </Container>
         </Navbar>
     );

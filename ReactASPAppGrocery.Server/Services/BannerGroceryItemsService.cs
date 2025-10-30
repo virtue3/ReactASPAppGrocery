@@ -4,11 +4,11 @@ using ReactASPAppGrocery.Server.Data;
 
 namespace ReactASPAppGrocery.Server.Services
 {
-    public class BannerGroceryItemService : IBannerGroceryItemsService
+    public class BannerGroceryItemsService : IBannerGroceryItemsService
     {
         private readonly ReactASPAppGroceryServerContext _context;
 
-        public BannerGroceryItemService(ReactASPAppGroceryServerContext context)
+        public BannerGroceryItemsService(ReactASPAppGroceryServerContext context)
         {
             _context = context;
         }

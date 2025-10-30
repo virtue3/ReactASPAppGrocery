@@ -10,7 +10,7 @@ builder.Services.AddDbContext<ReactASPAppGroceryServerContext>(options =>
 // Add services to the container.
 builder.Services.AddScoped<IGroceryItemService, GroceryItemService>();
 builder.Services.AddScoped<ISaleItemService, SaleItemService>();
-builder.Services.AddScoped<IBannerGroceryItemsService, BannerGroceryItemService>();
+builder.Services.AddScoped<IBannerGroceryItemsService, BannerGroceryItemsService>();
 
 // Add CORS services
 builder.Services.AddCors(options =>
@@ -68,3 +68,7 @@ app.MapControllers();
 app.MapFallbackToFile("/index.html");
 
 app.Run();
+
+
+// for xUnit tests 
+public partial class Program { }
